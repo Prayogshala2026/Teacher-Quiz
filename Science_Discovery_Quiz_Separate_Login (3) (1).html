@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Science Discovery Interactive Quiz Portal</title>
+  <style>
+    :root {
+      --primary: #1b365d;
+      --primary-light: #2c5e8a;
+      --accent: #d97706;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --success: #15803d;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.3px;
+    }
+
+    .role-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+      margin-bottom: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--primary);
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 8px;
+      font-size: 1.3rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="datetime-local"],
+    input[type="number"],
+    input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #166534;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: #b45309;
+    }
+
+    .notice-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: #eef2f6;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge-timer {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge-warn {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-item {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+    }
+
+    .option-item:hover {
+      border-color: var(--primary-light);
+      background: #f8fafc;
+    }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background: #e0ecff;
+      font-weight: 600;
+    }
+
+    .q-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .q-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .q-dot.answered {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .q-dot.current {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-live {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .status-done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-locked {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* QR Code Box */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .qr-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .qr-preview-card {
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+    }
+
+    #qrCanvas {
+      background: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      max-width: 220px;
+      width: 220px;
+      height: 220px;
+    }
+
+    .link-copy-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: monospace;
+      font-size: 0.86rem;
+      word-break: break-all;
+      margin-top: 6px;
+      color: var(--primary);
+    }
+
+    /* Fullscreen Warning Overlay */
+    #lockOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #lockOverlay h2 {
+      color: #fca5a5;
+      border: none;
+      font-size: 1.7rem;
+    }
+
+    /* Print Styling for QR Code Poster */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableQrArea, #printableQrArea * {
+        visibility: visible;
+      }
+      #printableQrArea {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Science Discovery Quiz (30 MCQs)</h1>
+  <span class="role-badge" id="headerRoleBadge">Participant Portal</span>
+</header>
+
+<main>
+  <!-- ==================== PARTICIPANT PORTAL (DEFAULT VIEW — NO EXAMINER CONTROLS SHOWN) ==================== -->
+  <section id="participantPortal">
+    <div id="registrationCard" class="card">
+      <h2>Participant Login & Registration</h2>
+      <div class="notice-box">
+        <strong>Strict Exam Lock Rules:</strong> Once you enter the exam, Full-Screen Kiosk Mode activates automatically. Switching tabs, minimizing the window, opening Google/AI assistants, right-clicking, or pressing <code>Esc</code>/<code>Alt+Tab</code> is logged and reported to the Examiner. <strong>3 warnings will auto-submit your test.</strong>
+      </div>
+
+      <div id="scheduleBanner" class="notice-box" style="background:#eef2f6; border-left-color: var(--primary);">
+        Loading exam schedule...
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="pName">Participant Full Name *</label>
+          <input type="text" id="pName" placeholder="Enter your full name" required />
+        </div>
+        <div>
+          <label for="pMobile">Mobile Number (10 Digits) *</label>
+          <input type="tel" id="pMobile" placeholder="e.g., 9876543210" maxlength="10" required />
+        </div>
+      </div>
+
+      <button id="startQuizBtn" class="btn btn-success" onclick="registerAndStart()">Login & Start Full-Screen Exam</button>
+      <p id="regError" style="color: var(--danger); font-weight: 600; margin-top: 10px;"></p>
+    </div>
+
+    <!-- Step 2: Interactive Quiz Screen -->
+    <div id="quizCard" class="card hidden">
+      <div class="quiz-topbar">
+        <div>
+          <strong id="displayStudentName">Participant</strong> (<span id="displayStudentMobile"></span>)
+        </div>
+        <div>
+          <span class="badge badge-warn" id="warningCounter">Warnings: 0 / 3</span>
+          <span class="badge badge-timer" id="timerDisplay">Time Left: 30:00</span>
+        </div>
+      </div>
+
+      <div id="questionContainer">
+        <div style="color: var(--muted); font-size: 0.9rem; margin-bottom: 4px;">
+          Question <span id="qIndexLabel">1</span> of 30
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <button class="btn" onclick="prevQuestion()">Previous</button>
+          <button class="btn" onclick="nextQuestion()">Save & Next</button>
+        </div>
+        <button class="btn btn-danger" onclick="confirmSubmit()">Submit Final Quiz</button>
+      </div>
+
+      <div class="q-palette" id="questionPalette"></div>
+    </div>
+
+    <!-- Step 3: Result Screen -->
+    <div id="resultCard" class="card hidden">
+      <h2>Exam Submitted Successfully</h2>
+      <div id="resultSummary"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SEPARATE EXAMINER LOGIN & DASHBOARD (?role=examiner or #examiner) ==================== -->
+  <section id="examinerPortal" class="hidden">
+    <!-- Separate Examiner Login Screen -->
+    <div id="examinerLoginCard" class="card" style="max-width: 480px; margin: 30px auto;">
+      <h2>Examiner Login</h2>
+      <p style="color: var(--muted); font-size: 0.92rem;">
+        Authorized Examiners Only. Enter your password to access live participant tracking, exam schedule, and QR code deployment.
+      </p>
+      <label for="examinerPassInput">Examiner Password</label>
+      <input type="password" id="examinerPassInput" placeholder="Enter Examiner Password (Default: EXAM2026)" onkeydown="if(event.key==='Enter') loginExaminer()" />
+      <br /><br />
+      <button class="btn" style="width: 100%;" onclick="loginExaminer()">Login to Examiner Screen</button>
+      <p id="loginError" style="color: var(--danger); font-weight: 600; margin-top: 10px;"></p>
+    </div>
+
+    <!-- Examiner Control & Live Monitor -->
+    <div id="examinerDashboard" class="hidden">
+
+      <!-- QR Code & Separate Links Card -->
+      <div class="card">
+        <h2>Separate Access Links & Participant QR Code</h2>
+        <div class="qr-grid">
+          <div>
+            <p style="margin-top:0; font-size:0.92rem; color: var(--text);">
+              Participants only see the <strong>Participant Login</strong> when opening the default link or scanning the QR code. Use the separate Examiner Link below for your own device.
+            </p>
+            <label for="quizUrlInput">Base Hosted Quiz URL (Edit if hosting online)</label>
+            <input type="url" id="quizUrlInput" placeholder="https://your-quiz-link.netlify.app" oninput="updateRoleLinksAndQR()" />
+
+            <div style="margin-top: 12px;">
+              <strong>1. Participant Link (Encoded in QR):</strong>
+              <div class="link-copy-box" id="participantLinkDisplay"></div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <strong>2. Separate Examiner Login Link:</strong>
+              <div class="link-copy-box" id="examinerLinkDisplay"></div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+              <button class="btn" onclick="updateRoleLinksAndQR()">Refresh QR</button>
+              <button class="btn btn-accent" onclick="window.print()">Print QR Poster</button>
+              <button class="btn btn-success" onclick="downloadQRImage()">Download QR PNG</button>
+            </div>
+            <p id="qrStatusNote" style="font-size:0.84rem; color: var(--muted); margin-top: 8px;"></p>
+          </div>
+
+          <div class="qr-preview-card" id="printableQrArea">
+            <div style="font-weight: 800; color: var(--primary); font-size: 1.05rem; margin-bottom: 6px;">
+              SCAN FOR PARTICIPANT LOGIN
+            </div>
+            <canvas id="qrCanvas" width="220" height="220"></canvas>
+            <div style="font-size: 0.82rem; color: var(--muted); margin-top: 8px;">
+              30 MCQs &bull; Full-Screen Exam Mode<br>
+              <span id="qrCaptionUrl" style="word-break: break-all; font-weight:600; color: var(--primary);"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Schedule & Password Settings -->
+      <div class="card">
+        <h2>Exam Schedule & Password Settings</h2>
+        <div class="form-grid">
+          <div>
+            <label for="examStartTimeInput">Scheduled Start Time</label>
+            <input type="datetime-local" id="examStartTimeInput" />
+          </div>
+          <div>
+            <label for="examDurationInput">Exam Duration (Minutes)</label>
+            <input type="number" id="examDurationInput" value="30" min="5" max="180" />
+          </div>
+          <div>
+            <label for="newExaminerPass">Change Examiner Password</label>
+            <input type="text" id="newExaminerPass" placeholder="New password (min 4 chars)" />
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 10px;">
+            <button class="btn btn-success" onclick="saveExamSettings()">Save Settings</button>
+            <button class="btn" onclick="startNowOverride()">Start Immediately</button>
+          </div>
+        </div>
+        <p id="settingsSavedMsg" style="color: var(--success); font-weight: 600; margin: 0;"></p>
+      </div>
+
+      <!-- Live Monitor Table -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <h2 style="border:none; margin:0;">Live Participant Monitor</h2>
+          <div>
+            <button class="btn" onclick="renderExaminerTable()">Refresh Feed</button>
+            <button class="btn btn-danger" onclick="clearAllRecords()">Clear Records</button>
+          </div>
+        </div>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 6px;">
+          Updates automatically when participants register, answer questions, trigger browser/AI focus warnings, or submit.
+        </p>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Login Time</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Tab/AI Violations</th>
+                <th>Score (/30)</th>
+              </tr>
+            </thead>
+            <tbody id="participantsTableBody">
+              <tr><td colspan="7" style="text-align:center;">No participants registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Security Lock Overlay -->
+<div id="lockOverlay" class="hidden">
+  <h2>SECURITY VIOLATION DETECTED</h2>
+  <p id="lockReasonText" style="max-width: 560px; font-size: 1.1rem; line-height: 1.5;"></p>
+  <p style="color: #fde047; font-weight: 700;">This incident has been reported to the Examiner Dashboard.</p>
+  <button class="btn btn-danger" onclick="resumeFullscreen()">Return to Exam Full-Screen</button>
+</div>
+
+<script>
+  // ==================== 30 SCIENCE DISCOVERY MCQs ====================
+  const QUIZ_QUESTIONS = [
+    { q: "Which NASA crewed mission flew around the far side of the Moon in April 2026, setting a new human distance record of 406,773 km from Earth?", options: ["Artemis I", "Artemis II", "Orion III", "Apollo 18"], ans: 1 },
+    { q: "What is the name of the habitable-zone super-Earth discovered just 10.7 light-years away around a red dwarf star in 2026?", options: ["Proxima Centauri b", "TRAPPIST-1e", "GJ 887 d", "Kepler-452b"], ans: 2 },
+    { q: "Which ground-based observatory identified over 11,000 previously unknown asteroids in its preliminary 2026 survey data?", options: ["Keck Observatory", "Vera C. Rubin Observatory", "Atacama Large Millimeter Array", "Palomar Observatory"], ans: 1 },
+    { q: "What is the name of the FDA-approved one-time gene therapy that restores hearing by delivering a working OTOF gene to inner ear cells?", options: ["Otarmeni", "Zolgensma", "Luxturna", "Casgevy"], ans: 0 },
+    { q: "What major milestone did India's 500 MWe Prototype Fast Breeder Reactor (PFBR) at Kalpakkam achieve in April 2026?", options: ["Decommissioning", "First criticality", "Commercial grid privatization", "Fusion ignition"], ans: 1 },
+    { q: "What is the name of the engineered 45-nucleotide RNA molecule capable of self-replication with 94.1% fidelity, supporting the RNA World Hypothesis?", options: ["CRISPR-45", "QT45", "mRNA-1273", "tRNA-94"], ans: 1 },
+    { q: "Which species of North American ground-nesting bee was found to construct underground brood cells lined with a natural, biodegradable polyester?", options: ["Apis mellifera", "Bombus terrestris", "Colletes inaequalis", "Xylocopa violacea"], ans: 2 },
+    { q: "What survival mechanism allows tardigrades to withstand extreme dehydration at the molecular level?", options: ["Converting DNA into silica", "Placing ribosomes into a translation-inert hibernating state", "Replacing water with liquid nitrogen", "Shedding their outer exoskeleton"], ans: 1 },
+    { q: "Which fossilized synapsid embryo provided direct evidence that early non-mammalian ancestors of mammals laid eggs?", options: ["Archaeopteryx", "Dimetrodon", "Lystrosaurus", "Tiktaalik"], ans: 2 },
+    { q: "What efficiency threshold did hybrid perovskite-silicon tandem solar cells surpass in 2026 through improved interface passivation?", options: ["22%", "27%", "34%", "48%"], ans: 2 },
+    { q: "Which physicist discovered X-rays in 1895 while experimenting with cathode-ray tubes, earning the first Nobel Prize in Physics?", options: ["Max Planck", "Wilhelm Conrad Röntgen", "Niels Bohr", "Ernest Rutherford"], ans: 1 },
+    { q: "Who discovered the neutron in 1932 by bombarding beryllium with alpha particles?", options: ["James Chadwick", "J. J. Thomson", "Enrico Fermi", "Paul Dirac"], ans: 0 },
+    { q: "Which two scientists co-discovered nuclear fission in heavy elements in 1938?", options: ["Pierre and Marie Curie", "Otto Hahn and Fritz Strassmann", "Albert Einstein and Leo Szilard", "Werner Heisenberg and Wolfgang Pauli"], ans: 1 },
+    { q: "Who discovered the electron in 1897 through cathode-ray deflection experiments?", options: ["Robert Millikan", "J. J. Thomson", "Eugen Goldstein", "John Dalton"], ans: 1 },
+    { q: "Which chemist formulated the periodic law and predicted the properties of undiscovered elements like gallium and germanium in 1869?", options: ["Antoine Lavoisier", "Henry Moseley", "Dmitri Mendeleev", "Lothar Meyer"], ans: 2 },
+    { q: "Who discovered radioactivity in 1896 after noticing uranium salts exposed photographic plates wrapped in black paper?", options: ["Henri Becquerel", "Marie Curie", "Wilhelm Röntgen", "Frederick Soddy"], ans: 0 },
+    { q: "Which scientist discovered the phenomenon of electromagnetic induction in 1831, laying the foundation for electric generators and transformers?", options: ["André-Marie Ampère", "Georg Ohm", "Michael Faraday", "James Clerk Maxwell"], ans: 2 },
+    { q: "Who discovered the structure of benzene as a hexagonal ring of carbon atoms with alternating bonds in 1865?", options: ["Linus Pauling", "August Kekulé", "Friedrich Wöhler", "Emil Fischer"], ans: 1 },
+    { q: "Who discovered penicillin in 1928 after observing Penicillium notatum mold inhibiting Staphylococcus bacteria on a petri dish?", options: ["Howard Florey", "Alexander Fleming", "Robert Koch", "Edward Jenner"], ans: 1 },
+    { q: "Which chemist used X-ray crystallography to capture 'Photo 51,' providing critical evidence for the double-helix structure of DNA?", options: ["Barbara McClintock", "Dorothy Hodgkin", "Rosalind Franklin", "Jennifer Doudna"], ans: 2 },
+    { q: "Who discovered the ABO human blood group system in 1901, enabling safe blood transfusions?", options: ["William Harvey", "Karl Landsteiner", "Paul Ehrlich", "Christiaan Barnard"], ans: 1 },
+    { q: "Which scientist proved in 1861 that microorganisms cause fermentation and disease, disproving spontaneous generation?", options: ["Louis Pasteur", "Antonie van Leeuwenhoek", "Joseph Lister", "Gregor Mendel"], ans: 0 },
+    { q: "Who discovered jumping genes (transposable elements) in maize during the 1940s, showing that genetic sequences can move within a genome?", options: ["Rosalind Franklin", "Barbara McClintock", "Nettie Stevens", "Rita Levi-Montalcini"], ans: 1 },
+    { q: "Which physicians isolated insulin in 1921, transforming type 1 diabetes from a fatal diagnosis into a manageable condition?", options: ["Watson and Crick", "Banting and Best", "Fleming and Chain", "Salk and Sabin"], ans: 1 },
+    { q: "Who developed the Polymerase Chain Reaction (PCR) in 1983, allowing rapid amplification of tiny DNA samples?", options: ["Craig Venter", "Kary Mullis", "Francis Collins", "Frederick Sanger"], ans: 1 },
+    { q: "Which American astronomer discovered in 1929 that distant galaxies are receding from Earth at speeds proportional to their distance?", options: ["Carl Sagan", "Edwin Hubble", "Harlow Shapley", "Subrahmanyan Chandrasekhar"], ans: 1 },
+    { q: "Who proposed the theory of continental drift in 1912, suggesting all continents were once joined in the supercontinent Pangaea?", options: ["Charles Lyell", "Alfred Wegener", "Harry Hess", "Arthur Holmes"], ans: 1 },
+    { q: "Which radio astronomers accidentally discovered the Cosmic Microwave Background (CMB) radiation in 1965, confirming the Big Bang theory?", options: ["Hulse and Taylor", "Penzias and Wilson", "Bell and Hewish", "Michelson and Morley"], ans: 1 },
+    { q: "Who discovered the first pulsar (rotating neutron star) in 1967 while analyzing data from a radio telescope in Cambridge?", options: ["Vera Rubin", "Jocelyn Bell Burnell", "Henrietta Swan Leavitt", "Cecilia Payne-Gaposchkin"], ans: 1 },
+    { q: "Which inventor demonstrated the first working laser in May 1960 using a synthetic ruby crystal?", options: ["Charles Townes", "Theodore Maiman", "Nikola Tesla", "Gordon Gould"], ans: 1 }
+  ];
+
+  // ==================== STORAGE KEYS & STATE ====================
+  const STORAGE_KEYS = {
+    PASSWORD: 'sci_quiz_examiner_pass',
+    START_TIME: 'sci_quiz_start_time',
+    DURATION: 'sci_quiz_duration_mins',
+    PARTICIPANTS: 'sci_quiz_participants'
+  };
+
+  if (!localStorage.getItem(STORAGE_KEYS.PASSWORD)) {
+    localStorage.setItem(STORAGE_KEYS.PASSWORD, 'EXAM2026');
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.DURATION)) {
+    localStorage.setItem(STORAGE_KEYS.DURATION, '30');
+  }
+
+  let currentParticipantId = null;
+  let currentQuestionIndex = 0;
+  let userAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+  let timerInterval = null;
+  let scheduleInterval = null;
+  let examActive = false;
+  let violationCount = 0;
+  const MAX_VIOLATIONS = 3;
+
+  const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('sci_quiz_live_channel') : null;
+
+  function notifyExaminer() {
+    if (syncChannel) syncChannel.postMessage({ type: 'UPDATE' });
+    renderExaminerTable();
+  }
+
+  if (syncChannel) {
+    syncChannel.onmessage = () => renderExaminerTable();
+  }
+  window.addEventListener('storage', () => {
+    updateScheduleBanner();
+    renderExaminerTable();
+  });
+
+  // ==================== STRICT SEPARATE LOGIN ROUTING ====================
+  // Default URL / QR Scan -> Shows ONLY Participant Login (Examiner UI stays completely hidden)
+  // Separate Examiner URL (?role=examiner or #examiner) -> Shows ONLY Examiner Login Screen
+  function initRoleRouting() {
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.toLowerCase();
+    const isExaminerRoute = params.get('role') === 'examiner' || params.has('examiner') || hash === '#examiner';
+
+    const participantSec = document.getElementById('participantPortal');
+    const examinerSec = document.getElementById('examinerPortal');
+    const roleBadge = document.getElementById('headerRoleBadge');
+
+    if (isExaminerRoute) {
+      participantSec.classList.add('hidden');
+      examinerSec.classList.remove('hidden');
+      roleBadge.textContent = 'Examiner Portal';
+    } else {
+      examinerSec.classList.add('hidden');
+      participantSec.classList.remove('hidden');
+      roleBadge.textContent = 'Participant Login';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', initRoleRouting);
+  window.addEventListener('hashchange', initRoleRouting);
+
+  // ==================== SCHEDULE MANAGEMENT ====================
+  function updateScheduleBanner() {
+    const banner = document.getElementById('scheduleBanner');
+    const startBtn = document.getElementById('startQuizBtn');
+    const startStr = localStorage.getItem(STORAGE_KEYS.START_TIME);
+    const duration = localStorage.getItem(STORAGE_KEYS.DURATION) || '30';
+
+    if (!startStr) {
+      banner.innerHTML = `<strong>Exam Status:</strong> Open Now &bull; <strong>Duration:</strong> ${duration} Minutes &bull; <strong>Total Questions:</strong> 30 MCQs`;
+      startBtn.disabled = false;
+      startBtn.style.opacity = '1';
+      return;
+    }
+
+    const startTime = new Date(startStr).getTime();
+    const now = Date.now();
+
+    if (now < startTime) {
+      const diffSec = Math.ceil((startTime - now) / 1000);
+      const mins = Math.floor(diffSec / 60);
+      const secs = diffSec % 60;
+      banner.innerHTML = `<strong>Scheduled Start Time:</strong> ${new Date(startStr).toLocaleString()}<br>
+        <span style="color:#b45309; font-weight:700;">Starts in: ${mins}m ${secs}s</span> (Please enter your details and wait for start time).`;
+      startBtn.disabled = true;
+      startBtn.style.opacity = '0.6';
+    } else {
+      banner.innerHTML = `<strong>Exam Live!</strong> Started at ${new Date(startStr).toLocaleString()} &bull; <strong>Duration:</strong> ${duration} Minutes`;
+      startBtn.disabled = false;
+      startBtn.style.opacity = '1';
+    }
+  }
+
+  scheduleInterval = setInterval(updateScheduleBanner, 1000);
+  updateScheduleBanner();
+
+  // ==================== PARTICIPANT REGISTRATION & START ====================
+  function getParticipants() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PARTICIPANTS) || '[]');
+  }
+
+  function saveParticipants(list) {
+    localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, JSON.stringify(list));
+    notifyExaminer();
+  }
+
+  function registerAndStart() {
+    const name = document.getElementById('pName').value.trim();
+    const mobile = document.getElementById('pMobile').value.trim();
+    const errEl = document.getElementById('regError');
+
+    if (name.length < 2) {
+      errEl.textContent = 'Please enter your full name.';
+      return;
+    }
+    if (!/^\d{10}$/.test(mobile)) {
+      errEl.textContent = 'Please enter a valid 10-digit mobile number.';
+      return;
+    }
+
+    const startStr = localStorage.getItem(STORAGE_KEYS.START_TIME);
+    if (startStr && Date.now() < new Date(startStr).getTime()) {
+      errEl.textContent = 'Please wait until the scheduled start time.';
+      return;
+    }
+
+    errEl.textContent = '';
+
+    // Activate Fullscreen Kiosk Mode
+    requestKioskFullscreen();
+
+    // Register participant in live store so Examiner sees immediately
+    const list = getParticipants();
+    currentParticipantId = 'P_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const newRecord = {
+      id: currentParticipantId,
+      name: name,
+      mobile: mobile,
+      registeredAt: new Date().toLocaleTimeString(),
+      status: 'In Progress',
+      answeredCount: 0,
+      violations: 0,
+      violationLogs: [],
+      score: null
+    };
+    list.push(newRecord);
+    saveParticipants(list);
+
+    document.getElementById('displayStudentName').textContent = name;
+    document.getElementById('displayStudentMobile').textContent = mobile;
+    document.getElementById('registrationCard').classList.add('hidden');
+    document.getElementById('quizCard').classList.remove('hidden');
+
+    examActive = true;
+    violationCount = 0;
+    buildPalette();
+    renderQuestion(0);
+    startExamTimer();
+  }
+
+  // ==================== SCREEN DEPLOYMENT & ANTI-GOOGLE / AI LOCK ====================
+  function requestKioskFullscreen() {
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen().catch(() => {});
+    } else if (elem.webkitRequestFullscreen) {
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) {
+      elem.msRequestFullscreen();
+    }
+  }
+
+  function resumeFullscreen() {
+    document.getElementById('lockOverlay').classList.add('hidden');
+    requestKioskFullscreen();
+  }
+
+  function triggerSecurityViolation(reason) {
+    if (!examActive) return;
+    violationCount++;
+
+    document.getElementById('warningCounter').textContent = `Warnings: ${violationCount} / ${MAX_VIOLATIONS}`;
+
+    const list = getParticipants();
+    const idx = list.findIndex(p => p.id === currentParticipantId);
+    if (idx !== -1) {
+      list[idx].violations = violationCount;
+      list[idx].violationLogs.push(`${new Date().toLocaleTimeString()}: ${reason}`);
+      if (violationCount >= MAX_VIOLATIONS) {
+        list[idx].status = 'Auto-Submitted (Lock Violation)';
+      }
+      saveParticipants(list);
+    }
+
+    if (violationCount >= MAX_VIOLATIONS) {
+      document.getElementById('lockOverlay').classList.add('hidden');
+      submitQuiz(true, 'Maximum security warnings (3/3) reached due to leaving the exam screen.');
+      return;
+    }
+
+    document.getElementById('lockReasonText').textContent =
+      `Warning ${violationCount} of ${MAX_VIOLATIONS}: ${reason}. Opening external browsers, Google Search, or AI assistants is strictly prohibited.`;
+    document.getElementById('lockOverlay').classList.remove('hidden');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (examActive && document.hidden) {
+      triggerSecurityViolation('Tab switch or browser minimized detected');
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (examActive) {
+      triggerSecurityViolation('Window focus lost (attempted to access another window/assistant)');
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (examActive && !document.fullscreenElement) {
+      triggerSecurityViolation('Exited Full-Screen Kiosk Mode');
+    }
+  });
+
+  document.addEventListener('contextmenu', (e) => {
+    if (examActive) e.preventDefault();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!examActive) return;
+    const forbiddenKeys = ['F12', 'F11', 'Escape'];
+    if (
+      forbiddenKeys.includes(e.key) ||
+      (e.ctrlKey && ['c', 'v', 'x', 'u', 't', 'n', 'w', 'f', 'p', 's'].includes(e.key.toLowerCase())) ||
+      (e.metaKey && ['c', 'v', 'x', 't', 'n', 'w', 'f'].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase()))
+    ) {
+      e.preventDefault();
+      triggerSecurityViolation(`Restricted keyboard shortcut (${e.key}) pressed`);
+    }
+  });
+
+  // ==================== QUIZ RENDERING & NAVIGATION ====================
+  function buildPalette() {
+    const palette = document.getElementById('questionPalette');
+    palette.innerHTML = '';
+    QUIZ_QUESTIONS.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'q-dot';
+      btn.textContent = idx + 1;
+      btn.id = `qdot_${idx}`;
+      btn.onclick = () => renderQuestion(idx);
+      palette.appendChild(btn);
+    });
+  }
+
+  function updatePaletteStyles() {
+    QUIZ_QUESTIONS.forEach((_, idx) => {
+      const dot = document.getElementById(`qdot_${idx}`);
+      if (!dot) return;
+      dot.classList.remove('current', 'answered');
+      if (userAnswers[idx] !== null) dot.classList.add('answered');
+      if (idx === currentQuestionIndex) dot.classList.add('current');
+    });
+  }
+
+  function renderQuestion(index) {
+    currentQuestionIndex = index;
+    const item = QUIZ_QUESTIONS[index];
+    document.getElementById('qIndexLabel').textContent = index + 1;
+    document.getElementById('questionText').textContent = `${index + 1}. ${item.q}`;
+
+    const optionsList = document.getElementById('optionsList');
+    optionsList.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+
+    item.options.forEach((optText, optIdx) => {
+      const div = document.createElement('div');
+      div.className = 'option-item' + (userAnswers[index] === optIdx ? ' selected' : '');
+      div.innerHTML = `<strong>${letters[optIdx]}.</strong> <span>${optText}</span>`;
+      div.onclick = () => selectOption(optIdx);
+      optionsList.appendChild(div);
+    });
+
+    updatePaletteStyles();
+  }
+
+  function selectOption(optIdx) {
+    userAnswers[currentQuestionIndex] = optIdx;
+    renderQuestion(currentQuestionIndex);
+
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+    const list = getParticipants();
+    const idx = list.findIndex(p => p.id === currentParticipantId);
+    if (idx !== -1) {
+      list[idx].answeredCount = answeredCount;
+      saveParticipants(list);
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQuestionIndex > 0) renderQuestion(currentQuestionIndex - 1);
+  }
+
+  function nextQuestion() {
+    if (currentQuestionIndex < QUIZ_QUESTIONS.length - 1) renderQuestion(currentQuestionIndex + 1);
+  }
+
+  // ==================== TIMER & SUBMISSION ====================
+  function startExamTimer() {
+    const mins = parseInt(localStorage.getItem(STORAGE_KEYS.DURATION) || '30', 10);
+    let remainingSeconds = mins * 60;
+
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      const m = Math.floor(remainingSeconds / 60);
+      const s = remainingSeconds % 60;
+      document.getElementById('timerDisplay').textContent =
+        `Time Left: ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        submitQuiz(true, 'Time expired.');
+      }
+    }, 1000);
+  }
+
+  function confirmSubmit() {
+    const unanswered = userAnswers.filter(a => a === null).length;
+    const msg = unanswered > 0
+      ? `You have ${unanswered} unanswered question(s). Are you sure you want to submit?`
+      : 'Submit your final answers now?';
+    if (confirm(msg)) {
+      submitQuiz(false, 'Completed by participant.');
+    }
+  }
+
+  function submitQuiz(forced, note) {
+    examActive = false;
+    clearInterval(timerInterval);
+    document.getElementById('lockOverlay').classList.add('hidden');
+
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+
+    let score = 0;
+    QUIZ_QUESTIONS.forEach((item, idx) => {
+      if (userAnswers[idx] === item.ans) score++;
+    });
+
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+    const list = getParticipants();
+    const idx = list.findIndex(p => p.id === currentParticipantId);
+    if (idx !== -1) {
+      list[idx].status = forced ? `Auto-Submitted (${note})` : 'Submitted';
+      list[idx].answeredCount = answeredCount;
+      list[idx].score = score;
+      saveParticipants(list);
+    }
+
+    document.getElementById('quizCard').classList.add('hidden');
+    document.getElementById('resultCard').classList.remove('hidden');
+    document.getElementById('resultSummary').innerHTML = `
+      <p><strong>Participant:</strong> ${document.getElementById('displayStudentName').textContent}</p>
+      <p><strong>Mobile:</strong> ${document.getElementById('displayStudentMobile').textContent}</p>
+      <p><strong>Questions Attempted:</strong> ${answeredCount} / 30</p>
+      <p><strong>Security Warnings Logged:</strong> ${violationCount}</p>
+      <p style="font-size:1.3rem; color: var(--primary);"><strong>Final Score: ${score} / 30</strong></p>
+      <p style="color: var(--muted);">${note}</p>
+    `;
+  }
+
+  // ==================== EXAMINER LOGIN, SEPARATE LINKS & QR GENERATOR ====================
+  function loginExaminer() {
+    const entered = document.getElementById('examinerPassInput').value;
+    const savedPass = localStorage.getItem(STORAGE_KEYS.PASSWORD);
+    if (entered === savedPass) {
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('examinerLoginCard').classList.add('hidden');
+      document.getElementById('examinerDashboard').classList.remove('hidden');
+
+      document.getElementById('examStartTimeInput').value = localStorage.getItem(STORAGE_KEYS.START_TIME) || '';
+      document.getElementById('examDurationInput').value = localStorage.getItem(STORAGE_KEYS.DURATION) || '30';
+
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      document.getElementById('quizUrlInput').value = baseUrl;
+      updateRoleLinksAndQR();
+      renderExaminerTable();
+    } else {
+      document.getElementById('loginError').textContent = 'Incorrect Examiner Password.';
+    }
+  }
+
+  function updateRoleLinksAndQR() {
+    const rawBase = document.getElementById('quizUrlInput').value.trim().split('?')[0].split('#')[0];
+    const participantUrl = rawBase || 'https://your-quiz-link.netlify.app';
+    const examinerUrl = rawBase ? `${rawBase}?role=examiner` : 'https://your-quiz-link.netlify.app?role=examiner';
+
+    document.getElementById('participantLinkDisplay').textContent = participantUrl;
+    document.getElementById('examinerLinkDisplay').textContent = examinerUrl;
+    generateQRCode(participantUrl);
+  }
+
+  function saveExamSettings() {
+    const startVal = document.getElementById('examStartTimeInput').value;
+    const durVal = document.getElementById('examDurationInput').value;
+    const newPass = document.getElementById('newExaminerPass').value.trim();
+
+    if (startVal) {
+      localStorage.setItem(STORAGE_KEYS.START_TIME, startVal);
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.START_TIME);
+    }
+
+    if (durVal && parseInt(durVal, 10) >= 5) {
+      localStorage.setItem(STORAGE_KEYS.DURATION, durVal);
+    }
+
+    if (newPass.length >= 4) {
+      localStorage.setItem(STORAGE_KEYS.PASSWORD, newPass);
+      document.getElementById('newExaminerPass').value = '';
+    }
+
+    updateScheduleBanner();
+    const msg = document.getElementById('settingsSavedMsg');
+    msg.textContent = 'Exam settings saved and synced.';
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  }
+
+  function startNowOverride() {
+    localStorage.removeItem(STORAGE_KEYS.START_TIME);
+    document.getElementById('examStartTimeInput').value = '';
+    updateScheduleBanner();
+    const msg = document.getElementById('settingsSavedMsg');
+    msg.textContent = 'Exam unlocked immediately for all participants.';
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  }
+
+  function renderExaminerTable() {
+    const tbody = document.getElementById('participantsTableBody');
+    if (!tbody) return;
+    const list = getParticipants();
+
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No participants registered yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(p => {
+      let pillClass = 'status-live';
+      if (p.status.startsWith('Submitted')) pillClass = 'status-done';
+      if (p.status.startsWith('Auto-Submitted')) pillClass = 'status-locked';
+
+      return `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.mobile}</td>
+          <td>${p.registeredAt}</td>
+          <td><span class="status-pill ${pillClass}">${p.status}</span></td>
+          <td>${p.answeredCount} / 30</td>
+          <td style="color:${p.violations > 0 ? '#dc2626' : '#15803d'}; font-weight:700;">
+            ${p.violations} / 3
+          </td>
+          <td><strong>${p.score !== null ? p.score + ' / 30' : '—'}</strong></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function clearAllRecords() {
+    if (confirm('Delete all registered participant records?')) {
+      localStorage.removeItem(STORAGE_KEYS.PARTICIPANTS);
+      renderExaminerTable();
+    }
+  }
+
+  function generateQRCode(url) {
+    const canvas = document.getElementById('qrCanvas');
+    const ctx = canvas.getContext('2d');
+    const caption = document.getElementById('qrCaptionUrl');
+    const statusNote = document.getElementById('qrStatusNote');
+
+    caption.textContent = url || 'Enter URL above';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (!url) return;
+
+    if (url.startsWith('file://')) {
+      statusNote.innerHTML = '<span style="color:#dc2626;">Note: Local file:// links only work on this device. Upload this HTML file to Netlify Drop or GitHub Pages for a public link that phones can scan.</span>';
+    } else {
+      statusNote.textContent = 'QR Code ready! Scanning this opens ONLY the Participant Login screen.';
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 10, 10, canvas.width - 20, canvas.height - 20);
+    };
+    img.onerror = function () {
+      ctx.fillStyle = '#1b365d';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Connect to internet once', canvas.width / 2, 95);
+      ctx.fillText('to render QR image for:', canvas.width / 2, 115);
+      ctx.font = '11px monospace';
+      ctx.fillText(url.slice(0, 32), canvas.width / 2, 140);
+    };
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=' + encodeURIComponent(url);
+  }
+
+  function downloadQRImage() {
+    const canvas = document.getElementById('qrCanvas');
+    try {
+      const link = document.createElement('a');
+      link.download = 'Science_Quiz_Participant_QR.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (e) {
+      alert('Right-click the QR code image and select "Save image as..." to download.');
+    }
+  }
+</script>
+</body>
+</html>
